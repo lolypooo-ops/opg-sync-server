@@ -1,0 +1,13 @@
+{
+  "name": "opg-sync-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OPG NFT/Gift Sync Server for Telegram Web & Android APK Mod",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
