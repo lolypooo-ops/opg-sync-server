@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OPG Gift Sync Server</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    .card { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    code { background: #020617; padding: 2px 6px; border-radius: 6px; color: #38bdf8; }
+    .item { padding: 10px 0; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    .item:last-child { border-bottom: none; }
+    .muted { color: #94a3b8; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>OPG Gift Sync Server</h1>
+  <div class="card">
+    <div>Статус: <strong id="status">Загрузка...</strong></div>
+    <p class="muted">API: <code>POST /api/gifts/send</code> · <code>GET /api/gifts/inbox?userId=...&amp;username=...</code> · <code>GET /api/health</code></p>
+  </div>
+  <div class="card">
+    <h3>Последние подарки</h3>
+    <div id="list" class="muted">Пусто</div>
+  </div>
+  <script>
+    fetch('/api/gifts/all')
+      .then((r) => r.json())
+      .then((d) => {
+        document.getElementById('status').textContent = 'Работает (' + (d.gifts?.length || 0) + ')';
+        const el = document.getElementById('list');
+        if (!d.gifts || !d.gifts.length) { el.textContent = 'Пока нет отправленных подарков'; return; }
+        el.innerHTML = d.gifts.map((g) => (
+          '<div class="item"><strong>' + (g.gift?.title || 'Gift') + '</strong> · от ' +
+          (g.fromName || g.fromUserId) + ' → ' + (g.toUsername ? '@' + g.toUsername : g.toUserId) +
+          '<div class="muted">' + new Date((g.date || 0) * 1000).toLocaleString() + '</div></div>'
+        )).join('');
+      })
+      .catch(() => { document.getElementById('status').textContent = 'Ошибка соединения'; });
+  </script>
+</body>
+</html>
